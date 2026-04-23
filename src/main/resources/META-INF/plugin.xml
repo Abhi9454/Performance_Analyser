@@ -1,0 +1,161 @@
+<idea-plugin>
+  <id>org.performancefix.epam.performance-analyser</id>
+  <name>Code Performance Analyzer</name>
+  <version>1.0.0</version>
+  <vendor email="abhishek_mishra@epam.com" url="https://epam.com">EPAM</vendor>
+
+  <description><![CDATA[
+        <h3>AI-Powered Code Performance Analyzer</h3>
+        <p>Comprehensive performance analysis tool for Java code with AI-powered insights and optimization suggestions.</p>
+
+        <h4>🚀 Key Features:</h4>
+        <ul>
+            <li><strong>📊 Performance Scoring:</strong> Get detailed performance scores with breakdown analysis</li>
+            <li><strong>💾 Memory Analysis:</strong> Heap and stack usage estimation with hotspot detection</li>
+            <li><strong>🧮 Complexity Metrics:</strong> Cyclomatic and cognitive complexity analysis</li>
+            <li><strong>🤖 AI-Powered Suggestions:</strong> OpenAI and Claude integration for optimization recommendations</li>
+            <li><strong>📋 Code Summary:</strong> Automatic code purpose and functionality analysis</li>
+            <li><strong>💡 Optimization Tips:</strong> Actionable suggestions for performance improvements</li>
+        </ul>
+
+        <h4>🎯 Why Use This Plugin?</h4>
+        <ul>
+            <li>Identify performance bottlenecks before they become problems</li>
+            <li>Get AI-powered insights for code optimization</li>
+            <li>Understand memory usage patterns in your code</li>
+            <li>Improve code maintainability and readability</li>
+            <li>Learn best practices through detailed suggestions</li>
+        </ul>
+
+        <h4>🔧 How to Use:</h4>
+        <ol>
+            <li>Right-click on any Java file</li>
+            <li>Select "🤖 AI Analysis" from the context menu</li>
+
+            <li>View comprehensive results in the Performance Analyzer tool window</li>
+            <li>Configure AI providers in Settings → Tools → Performance Analyzer</li>
+        </ol>
+
+        <h4>🤖 Supported AI Providers:</h4>
+        <ul>
+            <li>OpenAI (GPT-3.5, GPT-4)</li>
+            <li>Anthropic Claude</li>
+            <li>Local models via Ollama (coming soon)</li>
+        </ul>
+
+        <p><strong>Note:</strong> AI features require API keys from respective providers. Basic static analysis works without any configuration.</p>
+    ]]></description>
+
+  <change-notes><![CDATA[
+        <h3>Version 1.0.0 - Initial Release</h3>
+        <ul>
+            <li>🎉 Initial release of AI Code Performance Analyzer</li>
+            <li>📊 Comprehensive performance scoring system</li>
+            <li>💾 Memory usage analysis with hotspot detection</li>
+            <li>🧮 Code complexity metrics (cyclomatic, cognitive)</li>
+            <li>🤖 AI integration with OpenAI and Claude</li>
+            <li>📋 Automatic code summary and purpose detection</li>
+            <li>💡 Performance optimization suggestions</li>
+            <li>🎯 Score breakdown with improvement recommendations</li>
+            <li>⚙️ Easy configuration through IDE settings</li>
+            <li>🔄 Real-time analysis with progress indicators</li>
+        </ul>
+    ]]></change-notes>
+  <idea-version since-build="232" until-build="241.*"/>
+  <depends>com.intellij.modules.platform</depends>
+  <depends>com.intellij.modules.java</depends>
+  <depends>org.jetbrains.kotlin</depends>
+
+  <extensions defaultExtensionNs="com.intellij">
+    <!-- Tool Window - Always visible in sidebar -->
+    <toolWindow id="Performance Analyzer"
+                factoryClass="org.performancefix.epam.performance_analyser.ui.PerformanceAnalysisToolWindowFactory"
+                anchor="right"
+                secondary="false"
+                icon="/icons/performance.svg"
+                canCloseContents="false"
+                doNotActivateOnStart="false"/>
+
+    <!-- Startup activity to ensure tool window is shown -->
+    <postStartupActivity
+            implementation="org.performancefix.epam.performance_analyser.startup.PerformanceAnalyzerStartupActivity"/>
+
+    <!-- Configuration -->
+    <applicationConfigurable
+            parentId="tools"
+            instance="org.performancefix.epam.performance_analyser.ui.PerformanceAnalyzerConfigurable"
+            id="org.performancefix.epam.performance_analyser.settings"
+            displayName="Performance Analyzer"/>
+
+    <!-- Services -->
+    <applicationService
+            serviceImplementation="org.performancefix.epam.performance_analyser.services.ConfigurationService"/>
+
+    <projectService
+            serviceImplementation="org.performancefix.epam.performance_analyser.services.PerformanceAnalysisService"/>
+  </extensions>
+
+  <!-- Project listeners -->
+  <projectListeners>
+    <listener class="org.performancefix.epam.performance_analyser.listeners.ProjectOpenListener"
+              topic="com.intellij.openapi.project.ProjectManagerListener"/>
+  </projectListeners>
+
+  <actions>
+    <!-- Main AI Analysis Group -->
+    <group id="AIAnalysisGroup" text="AI Analysis" description="AI-powered code
+ analysis" popup="true" icon="/icons/ai_analysis.svg">
+
+      <!-- Analyze Performance Action -->
+      <action id="AnalyzePerformance"
+              class="org.performancefix.epam.performance_analyser.actions.AnalyzeFileAction"
+              text="🚀 Analyze Performance"
+              description="Analyze file performance with AI"
+              icon="/icons/analyze.svg">
+        <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt P"/>
+      </action>
+
+      <!-- Quick Analysis Action -->
+      <action id="QuickAnalysis"
+              class="org.performancefix.epam.performance_analyser.actions.QuickAnalysisAction"
+              text="⚡ Quick Analysis"
+              description="Quick performance analysis without AI"
+              icon="/icons/quick.svg">
+        <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt Q"/>
+      </action>
+
+      <!-- Show Tool Window Action -->
+      <action id="ShowPerformanceAnalyzer"
+              class="org.performancefix.epam.performance_analyser.actions.ShowToolWindowAction"
+              text="📊 Show Analysis Results"
+              description="Show Performance Analyzer tool window"
+              icon="/icons/performance.svg"/>
+
+      <!-- Configure Action -->
+      <action id="ConfigurePerformanceAnalyzer"
+              class="org.performancefix.epam.performance_analyser.actions.OpenSettingsAction"
+              text="⚙️ Configure AI Analysis"
+              description="Open Performance Analyzer settings"
+              icon="/icons/settings.svg">
+        <keyboard-shortcut keymap="$default" first-keystroke="ctrl alt shift P"/>
+      </action>
+
+      <!-- Add to multiple context menus -->
+      <add-to-group group-id="ProjectViewPopupMenu" anchor="after" relative-to-action="$Copy"/>
+      <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="$Copy"/>
+      <add-to-group group-id="EditorTabPopupMenu" anchor="after" relative-to-action="$Copy"/>
+      <add-to-group group-id="ToolsMenu" anchor="last"/>
+    </group>
+
+    <!-- Individual actions for different contexts -->
+    <action id="AnalyzeCurrentFile"
+            class="org.performancefix.epam.performance_analyser.actions.AnalyzeCurrentFileAction"
+            text="🤖 AI Analysis"
+            description="Analyze current file with AI"
+            icon="/icons/ai_analysis.svg">
+      <add-to-group group-id="EditorPopupMenu" anchor="after" relative-to-action="$Copy"/>
+      <add-to-group group-id="ProjectViewPopupMenu" anchor="after" relative-to-action="$Copy"/>
+      <keyboard-shortcut keymap="$default" first-keystroke="ctrl shift A"/>
+    </action>
+  </actions>
+</idea-plugin>
