@@ -5,7 +5,7 @@ plugins {
 }
 
 group = "org.performancefix.epam"
-version = "1.0.0"
+version = "2.0.0"
 
 repositories {
   mavenCentral()
@@ -52,6 +52,10 @@ tasks {
   patchPluginXml {
     sinceBuild.set("232")
     untilBuild.set("241.*")
+  }
+
+  processResources {
+    duplicatesStrategy = org.gradle.api.file.DuplicatesStrategy.EXCLUDE
   }
 
   test {
